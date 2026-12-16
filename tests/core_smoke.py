@@ -122,6 +122,14 @@ async def account_form(hass):
     assert result["description_placeholders"]["unlinked"] == "1"
     assert result["data_schema"]({})["account"] == "opaque"
     assert "12345678" not in str(result["data_schema"])
+    flow.choices["second"] = "98765432"
+    flow.found["98765432"] = {"67890"}
+    with patch.object(flow, "_async_current_entries", return_value=[]):
+        retry = await flow.async_step_account(
+            {"account": "second", "name": "Home", "start": "2999-01-01"}
+        )
+    assert retry["errors"]
+    assert retry["data_schema"]({})["account"] == "second"
 
 
 def migration_check():

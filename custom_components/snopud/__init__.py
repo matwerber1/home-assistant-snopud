@@ -9,6 +9,7 @@ from pathlib import Path
 from homeassistant.components.energy import async_get_manager
 from homeassistant.components.energy.data import GRID_SOURCE_SCHEMA
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from .history import History
@@ -21,6 +22,7 @@ from .statistics import RecorderCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 DOMAIN = "snopud"
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass, config):

@@ -33,8 +33,6 @@ check_gaps:
       selector:
         config_entry:
           integration: snopud
-  response:
-    optional: true
 recover_gaps:
   fields:
     config_entry_id:
@@ -53,8 +51,6 @@ verify_statistics:
       selector:
         config_entry:
           integration: snopud
-  response:
-    optional: true
 get_usage:
   fields:
     config_entry_id:
@@ -69,5 +65,3 @@ get_usage:
       required: true
       selector:
         date:
-  response:
-    optional: false

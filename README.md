@@ -23,6 +23,17 @@ The portal publishes readings with a delay. Power represents an interval average
 
 ## Install
 
+Download the versioned ZIP and SHA256SUMS from the
+[latest release](https://github.com/matwerber1/home-assistant-snopud/releases/latest).
+Verify with `shasum -a 256 -c SHA256SUMS` in the download folder and extract
+the ZIP locally. Private releases require GitHub access. Use the manual steps
+below while the repository is private.
+
+For updates, back up your configuration and SnoPUD archive, then replace only
+`custom_components/snopud` with the extracted folder and restart Home Assistant.
+Keep your existing entry and database. Check **Sync status** and the Energy
+dashboard after startup. To roll back, restore the matching backup.
+
 1. Back up Home Assistant. Test this release in a separate
    instance before upgrading an existing installation.
 2. Copy the entire [snopud directory](custom_components/snopud) into your

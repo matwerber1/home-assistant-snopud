@@ -103,7 +103,7 @@ class SnoFlow(config_entries.ConfigFlow, domain="snopud"):
         field = (
             vol.Required("account", default=next(iter(choices)))
             if len(choices) == 1
-            else vol.Required("account")
+            else vol.Required("account", default=values.get("account", vol.UNDEFINED))
         )
         fields = {
             field: selector.SelectSelector(

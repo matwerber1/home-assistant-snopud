@@ -13,4 +13,8 @@ For sensitive reports, contact the maintainer privately and omit personal data.
   document changes in CHANGELOG.md.
 - Run offline checks, Hassfest and HACS validation. Verify a fresh installation
   and an upgrade in a test instance. Confirm existing grid imports are preserved.
-- Tag the verified commit and publish a matching GitHub release.
+- Tag the verified commit. Run `uv run --locked python scripts/package.py`
+  from that commit and attach the versioned ZIP and SHA256SUMS from `dist/`
+  to the matching release. The script reads HEAD and excludes local edits.
+- HACS validation runs on public repositories. Check it again before announcing
+  the integration. This project uses the [MIT license](LICENSE).

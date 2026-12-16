@@ -13,6 +13,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: bash tests/check.sh
+      - run: uv run --locked python scripts/package.py
+      - run: cd dist && sha256sum -c SHA256SUMS
   hassfest:
     runs-on: ubuntu-latest
     steps:

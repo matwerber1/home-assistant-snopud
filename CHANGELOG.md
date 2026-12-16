@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Preserve the chosen account when correcting setup errors.
+- Validate configuration and action descriptions with Hassfest. Response support stays in the service registrations.
+- Provide a versioned installation ZIP with a SHA-256 checksum.
+
 ## 0.5.0 — Local deployment
 
 - Discover accounts using recent electric CSV rows and refresh meter IDs automatically.
