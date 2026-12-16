@@ -1,0 +1,209 @@
+{
+  "title": "SnoPUD",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect MySnoPUD",
+        "description": "Sign in to find electric accounts with recent readings. Repeat setup for another account.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Update MySnoPUD",
+        "description": "Re-enter your login to resume imports or change the history start date. Existing data is preserved. Use Configure for account preferences.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "start": "Import from"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to MySnoPUD again",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "account": {
+        "title": "Choose an electric account",
+        "description": "Counts show meters with recent CSV readings. Portal meters without a confirmed account: {unlinked}. Historical and replacement meters are checked automatically. Enable Energy only for an independent grid import.",
+        "data": {
+          "account": "Electric account (observed meter count)",
+          "start": "Import from",
+          "name": "Account name",
+          "add_to_energy": "Add this account to Energy",
+          "import_cost": "Import cost data",
+          "include_estimates": "Include estimated readings"
+        }
+      }
+    },
+    "error": {
+      "future": "Choose today or an earlier date.",
+      "invalid_auth": "Check your sign-in and resolve any challenges on MySnoPUD.",
+      "cooldown": "Login paused. Wait before trying again, at least an hour if rate limited.",
+      "cannot_connect": "Could not read the electric usage export. Check access and try again.",
+      "blank_name": "Enter an account name.",
+      "duplicate_name": "Choose a different account name.",
+      "no_accounts": "No electric accounts had readings in the last 30 days. Check the portal and try again."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reconfigure_successful": "Settings updated.",
+      "reauth_successful": "Sign-in updated."
+    }
+  },
+  "services": {
+    "reimport": {
+      "name": "Reimport readings",
+      "description": "Queue replacement readings at the next scheduled poll. Existing cooldowns apply.",
+      "fields": {
+        "start_date": {
+          "name": "Start Date",
+          "description": "Pacific calendar date, inclusive."
+        },
+        "end_date": {
+          "name": "End Date",
+          "description": "Pacific calendar date, inclusive."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Required if more than one SnoPUD entry is configured."
+        }
+      }
+    },
+    "rebuild_statistics": {
+      "name": "Rebuild statistics",
+      "description": "Verify and repair hourly statistics from local data without contacting SnoPUD.",
+      "fields": {
+        "start_date": {
+          "name": "Start Date",
+          "description": "Pacific calendar date, inclusive."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Required if more than one SnoPUD entry is configured."
+        }
+      }
+    },
+    "sync": {
+      "name": "Sync now",
+      "description": "Request a refresh respecting request limits and failure backoff.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Required if more than one SnoPUD entry is configured."
+        }
+      }
+    },
+    "check_gaps": {
+      "name": "Check for missing readings",
+      "description": "Count local gaps without querying the portal.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Required if more than one SnoPUD entry is configured."
+        }
+      }
+    },
+    "recover_gaps": {
+      "name": "Recover missing readings",
+      "description": "Queue affected Pacific dates for download.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Required if more than one SnoPUD entry is configured."
+        }
+      }
+    },
+    "cancel_reimport": {
+      "name": "Cancel pending reimport",
+      "description": "Stop remaining queued downloads. Completed batches are kept.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Required if more than one SnoPUD entry is configured."
+        }
+      }
+    },
+    "verify_statistics": {
+      "name": "Verify statistics",
+      "description": "Compare local totals with Recorder without writing statistics.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Required if more than one SnoPUD entry is configured."
+        }
+      }
+    },
+    "get_usage": {
+      "name": "Get usage",
+      "description": "Return local totals and coverage for inclusive Pacific dates.",
+      "fields": {
+        "start_date": {
+          "name": "Start Date",
+          "description": "Pacific calendar date, inclusive."
+        },
+        "end_date": {
+          "name": "End Date",
+          "description": "Pacific calendar date, inclusive."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Required if more than one SnoPUD entry is configured."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Account preferences",
+        "description": "Changes apply to future downloads. An existing Energy source is never removed. The custom threshold applies only in custom mode. Automatic recovery retries one affected date per day.",
+        "data": {
+          "name": "Account name",
+          "add_to_energy": "Add this account to Energy",
+          "import_cost": "Import cost data",
+          "missing_cost": "When cost is missing",
+          "include_estimates": "Include estimated readings",
+          "review_days": "Correction window (prior days)",
+          "stale_mode": "Stale data detection",
+          "stale_hours": "Custom stale threshold (hours)",
+          "gap_hours": "Persistent gap age (hours)",
+          "auto_recover": "Automatically recover persistent gaps"
+        }
+      }
+    },
+    "error": {
+      "blank_name": "Enter a meter name.",
+      "duplicate_name": "Choose a different name for this meter."
+    }
+  },
+  "issues": {
+    "authentication": {
+      "title": "{meter} — Sign-in required",
+      "description": "Reauthenticate with MySnoPUD and complete any interactive challenges."
+    },
+    "meter": {
+      "title": "{meter} — Meter unavailable",
+      "description": "Check that the account can still download readings for the selected meter."
+    },
+    "format": {
+      "title": "{meter} — Export could not be read",
+      "description": "Check the portal export format and meter settings. Share only redacted diagnostics."
+    },
+    "database": {
+      "title": "{meter} — Archive unavailable",
+      "description": "Check disk space and permissions. Preserve the archive and verify backups before restoring."
+    },
+    "statistics": {
+      "title": "{meter} — Statistics disagree",
+      "description": "Verify local history and back up before rebuilding. Restore missing archive hours first."
+    },
+    "channels": {
+      "title": "{meter} — Check meter coverage",
+      "description": "Some measurement channels were held out of the account total or duplicate daily profiles were counted once. Check Observed meters and compare the totals with the utility portal."
+    }
+  }
+}

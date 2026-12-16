@@ -1,0 +1,73 @@
+reimport:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: snopud
+    start_date:
+      required: true
+      selector:
+        date:
+    end_date:
+      required: true
+      selector:
+        date:
+rebuild_statistics:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: snopud
+    start_date:
+      selector:
+        date:
+sync:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: snopud
+check_gaps:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: snopud
+  response:
+    optional: true
+recover_gaps:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: snopud
+cancel_reimport:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: snopud
+verify_statistics:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: snopud
+  response:
+    optional: true
+get_usage:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: snopud
+    start_date:
+      required: true
+      selector:
+        date:
+    end_date:
+      required: true
+      selector:
+        date:
+  response:
+    optional: false

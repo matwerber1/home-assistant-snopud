@@ -1,0 +1,12 @@
+{
+  "domain": "snopud",
+  "name": "SnoPUD",
+  "codeowners": ["@matwerber1"],
+  "config_flow": true,
+  "dependencies": ["energy", "recorder"],
+  "documentation": "https://github.com/matwerber1/home-assistant-snopud",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/matwerber1/home-assistant-snopud/issues",
+  "version": "0.5.0"
+}

@@ -1,0 +1,49 @@
+- id: snopud_persistent_health_v2
+  alias: SnoPUD persistent sync or data issue
+  description: Alert locally after persistent failures or lag. Dismiss on recovery.
+  mode: restart
+  triggers:
+    - trigger: template
+      value_template: >-
+        {{ states('sensor.snopud_sync_status') in ['unknown','unavailable','Local check failed','Recorder verification failed']
+           or state_attr('sensor.snopud_sync_status','consecutive_failures') | int(0) >= 3
+           or is_state('binary_sensor.snopud_data_stale','on')
+           or state_attr('sensor.snopud_missing_intervals','persistent_gaps') | int(0) > 0 }}
+      for: "01:00:00"
+      id: alert
+    - trigger: template
+      value_template: >-
+        {{ states('sensor.snopud_sync_status') in ['Current','Reimport complete']
+           and not is_state('binary_sensor.snopud_data_stale','on')
+           and state_attr('sensor.snopud_missing_intervals','persistent_gaps') | int(-1) == 0 }}
+      id: clear
+    - trigger: homeassistant
+      event: start
+      id: startup
+  actions:
+    - if:
+        - condition: trigger
+          id: startup
+      then:
+        - delay: "01:00:00"
+    - if:
+        - condition: template
+          value_template: >-
+            {{ states('sensor.snopud_sync_status') in ['unknown','unavailable','Local check failed','Recorder verification failed']
+               or state_attr('sensor.snopud_sync_status','consecutive_failures') | int(0) >= 3
+               or is_state('binary_sensor.snopud_data_stale','on')
+               or state_attr('sensor.snopud_missing_intervals','persistent_gaps') | int(0) > 0 }}
+      then:
+        - action: persistent_notification.create
+          data:
+            notification_id: snopud_health
+            title: SnoPUD needs attention
+            message: >-
+              Status {{ states('sensor.snopud_sync_status') }}.
+              Stale data {{ states('binary_sensor.snopud_data_stale') }}.
+              Older gaps {{ state_attr('sensor.snopud_missing_intervals','persistent_gaps') }}.
+              Check the SnoPUD device and Repairs before requesting a reimport.
+      else:
+        - action: persistent_notification.dismiss
+          data:
+            notification_id: snopud_health
