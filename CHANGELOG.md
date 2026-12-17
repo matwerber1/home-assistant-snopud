@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 — 2026-12-17
+
+- Restore the Explorer shortcut on existing devices across platform setup orders.
+
 ## 0.6.0 — 2026-12-17
 
 - Explore archived electricity and costs in the admin sidebar. Compare

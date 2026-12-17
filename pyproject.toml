@@ -1,6 +1,6 @@
 [project]
 name = "home-assistant-snopud"
-version = "0.6.0"
+version = "0.6.1"
 requires-python = ">=3.11"
 dependencies = []
 
@@ -12,6 +12,6 @@ testpaths = ["tests"]
 
 # HA supplies these modules. Verify imports against the deployed Core build.
 [[tool.ty.overrides]]
-include = ["tests/core_smoke.py", "custom_components/snopud/panel.py", "custom_components/snopud/__init__.py", "custom_components/snopud/sensor.py", "custom_components/snopud/config_flow.py", "custom_components/snopud/binary_sensor.py", "custom_components/snopud/services.py", "custom_components/snopud/options.py", "custom_components/snopud/button.py", "custom_components/snopud/issues.py", "custom_components/snopud/statistics.py"]
+include = ["tests/core_smoke.py", "custom_components/snopud/panel.py", "custom_components/snopud/device.py", "custom_components/snopud/__init__.py", "custom_components/snopud/sensor.py", "custom_components/snopud/config_flow.py", "custom_components/snopud/binary_sensor.py", "custom_components/snopud/services.py", "custom_components/snopud/options.py", "custom_components/snopud/button.py", "custom_components/snopud/issues.py", "custom_components/snopud/statistics.py"]
 [tool.ty.overrides.rules]
 import-not-found = "ignore"

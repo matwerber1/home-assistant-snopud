@@ -13,6 +13,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
+from .device import sync_link
 from .history import History
 from .intervals import PACIFIC
 from .issues import KINDS, check_portal, issue
@@ -63,6 +64,7 @@ async def async_setup_entry(hass, entry):
     await hass.config_entries.async_forward_entry_setups(
         entry, ["sensor", "binary_sensor", "button"]
     )
+    sync_link(hass, entry)
     return True
 
 

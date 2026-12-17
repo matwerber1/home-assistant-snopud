@@ -225,6 +225,9 @@ async def main():
         for platform in (sensor, binary_sensor, button):
             await platform.async_setup_entry(hass, entry, entities.extend)
         assert len({e.unique_id for e in entities}) == len(entities) == 29
+        assert {entity.device_info["configuration_url"] for entity in entities} == {
+            f"homeassistant://navigate/snopud-explorer?entry={entry.entry_id}"
+        }
         obj.health["inventory"] = [{"meter": "••••4321"}, {"meter": "••••0002"}]
         ids = {
             e.key: e.native_value

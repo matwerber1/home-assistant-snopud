@@ -2,8 +2,8 @@
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.const import EntityCategory
-from homeassistant.helpers.device_registry import DeviceInfo
 
+from .device import device_info
 from .services import execute
 
 
@@ -27,7 +27,7 @@ class MeterButton(ButtonEntity):
         self.key = key
         self._attr_name = title
         self._attr_unique_id = f"{entry.entry_id}_button_{key}"
-        self._attr_device_info = DeviceInfo(identifiers={("snopud", entry.entry_id)})
+        self._attr_device_info = device_info(entry)
 
     async def async_press(self):
         await execute(self.obj, self.key, {})

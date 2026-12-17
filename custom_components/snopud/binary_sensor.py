@@ -5,8 +5,9 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.const import EntityCategory
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .device import device_info
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -32,7 +33,7 @@ class Flag(CoordinatorEntity, BinarySensorEntity):
             self._attr_device_class = None
         super().__init__(entry.runtime_data)
         self._attr_unique_id = entry.entry_id + "_" + key
-        self._attr_device_info = DeviceInfo(identifiers={("snopud", entry.entry_id)})
+        self._attr_device_info = device_info(entry)
 
     @property
     def is_on(self):

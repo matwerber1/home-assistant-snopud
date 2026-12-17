@@ -2,9 +2,9 @@
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import EntityCategory
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .device import device_info
 from .explorer import masked
 
 SENSORS = {
@@ -61,18 +61,7 @@ class MeterSensor(CoordinatorEntity, SensorEntity):
             self._attr_device_class,
             self._attr_native_unit_of_measurement,
         ) = SENSORS[key]
-        self._attr_device_info = DeviceInfo(
-            identifiers={("snopud", entry.entry_id)},
-            name=entry.title,
-            configuration_url="homeassistant://navigate/snopud-explorer?entry="
-            + entry.entry_id
-            if entry.options.get("explorer", True)
-            else None,
-            manufacturer="Snohomish County PUD",
-            model="Electric account"
-            if self.coordinator.history.account_mode
-            else "Electric meter",
-        )
+        self._attr_device_info = device_info(entry)
         if key in EXTRA:
             self._attr_entity_registry_enabled_default = key in (
                 "meter_count",
