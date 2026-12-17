@@ -14,7 +14,11 @@ def explorer_url(entry):
 def sync_link(hass, entry):
     """Refresh pre-existing device links after all platforms have registered."""
     registry = dr.async_get(hass)
-    device = registry.async_get_device(identifiers={("snopud", entry.entry_id)})
+    identifier = ("snopud", entry.entry_id)
+    if lookup := getattr(registry, "async_get_device_by_identifier", None):
+        device = lookup(identifier, config_entry_id=entry.entry_id)
+    else:
+        device = registry.async_get_device(identifiers={identifier})
     url = explorer_url(entry)
     if device and device.configuration_url != url:
         registry.async_update_device(device.id, configuration_url=url)

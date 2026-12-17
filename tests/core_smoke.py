@@ -27,6 +27,7 @@ from custom_components.snopud import (
     update_scope,
 )
 from custom_components.snopud.config_flow import SnoFlow
+from custom_components.snopud.device import sync_link
 from custom_components.snopud.services import ACTIONS
 
 
@@ -204,6 +205,22 @@ async def panel_check(hass):
     assert conn.send_result.call_args.args[1]["entries"][0]["account"] == "••••"
 
 
+def device_link_check(hass, entry):
+    """Prefer the entry-scoped lookup and keep older Core releases working."""
+    with patch("custom_components.snopud.device.dr.async_get") as get:
+        registry = get.return_value
+        identifier = ("snopud", entry.entry_id)
+        sync_link(hass, entry)
+        registry.async_get_device_by_identifier.assert_called_once_with(
+            identifier, config_entry_id=entry.entry_id
+        )
+        registry.async_get_device.assert_not_called()
+        registry.async_update_device.assert_called_once()
+        registry.async_get_device_by_identifier = None
+        sync_link(hass, entry)
+        registry.async_get_device.assert_called_once_with(identifiers={identifier})
+
+
 async def main():
     migration_check()
     with tempfile.TemporaryDirectory() as tmp:
@@ -215,6 +232,7 @@ async def main():
         hass.http = AsyncMock()
         await async_setup(hass, {})
         await panel_check(hass)
+        device_link_check(hass, entry)
         path = Path(__file__).parents[1] / "custom_components/snopud/services.yaml"
         assert set(_SERVICES_SCHEMA(yaml.safe_load(path.read_text()))) == set(ACTIONS)
         assert isinstance(SnoFlow.async_get_options_flow(entry), options.MeterOptions)

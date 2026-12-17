@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 — 2026-12-17
+
+- Look up the device within its config entry on newer Core versions.
+
 ## 0.6.1 — 2026-12-17
 
 - Restore the Explorer shortcut on existing devices across platform setup orders.
