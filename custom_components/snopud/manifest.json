@@ -3,7 +3,7 @@
   "name": "SnoPUD",
   "codeowners": ["@matwerber1"],
   "config_flow": true,
-  "dependencies": ["energy", "panel_custom", "recorder"],
+  "dependencies": ["energy", "http", "panel_custom", "recorder", "websocket_api"],
   "documentation": "https://github.com/matwerber1/home-assistant-snopud",
   "integration_type": "service",
   "iot_class": "cloud_polling",

@@ -14,6 +14,8 @@ from .meters import meter_key
 from .options import MeterOptions
 from .portal import AuthenticationRequired, Portal, RateLimited, RequestGate
 
+GUIDE_URL = "https://www.snopud.com/account/my-account/mysnopud-info/mysnopud-granting-secondary-access/"
+
 
 def login_fields(email):
     return {
@@ -44,6 +46,7 @@ class SnoFlow(config_entries.ConfigFlow, domain="snopud"):
             step_id="user",
             data_schema=vol.Schema(login_fields((user_input or {}).get("email", ""))),
             errors=errors,
+            description_placeholders={"guide_url": GUIDE_URL},
         )
 
     async def validate(self, values, discover=False):
@@ -217,4 +220,5 @@ class SnoFlow(config_entries.ConfigFlow, domain="snopud"):
             step_id="reauth_confirm" if reauth else "reconfigure",
             data_schema=vol.Schema(fields),
             errors=errors,
+            description_placeholders={"guide_url": GUIDE_URL},
         )

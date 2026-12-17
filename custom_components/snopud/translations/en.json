@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Connect MySnoPUD",
-        "description": "Sign in to find electric accounts with recent readings. Repeat setup for another account.\n\nHome Assistant saves this login to renew expired sessions automatically. For read-only access, use a dedicated email just for this integration. [Add it as a secondary user](https://www.snopud.com/account/my-account/mysnopud-info/mysnopud-granting-secondary-access/) with only **Usage Data** and **Financial Information**. Leave **Make Payments** and **Edit Account Information** off.",
+        "description": "Sign in to find electric accounts with recent readings. Repeat setup for another account.\n\nHome Assistant saves this login to renew expired sessions automatically. For read-only access, use a dedicated email just for this integration. [Add it as a secondary user]({guide_url}) with only **Usage Data** and **Financial Information**. Leave **Make Payments** and **Edit Account Information** off.",
         "data": {
           "email": "Email",
           "password": "Password"
@@ -12,7 +12,7 @@
       },
       "reconfigure": {
         "title": "Update MySnoPUD",
-        "description": "Re-enter your login to resume imports or change the history start date. Existing data is preserved. Use Configure for account preferences.\n\nHome Assistant saves this login to renew expired sessions automatically. For read-only access, use a dedicated email just for this integration. [Add it as a secondary user](https://www.snopud.com/account/my-account/mysnopud-info/mysnopud-granting-secondary-access/) with only **Usage Data** and **Financial Information**. Leave **Make Payments** and **Edit Account Information** off.",
+        "description": "Re-enter your login to resume imports or change the history start date. Existing data is preserved. Use Configure for account preferences.\n\nHome Assistant saves this login to renew expired sessions automatically. For read-only access, use a dedicated email just for this integration. [Add it as a secondary user]({guide_url}) with only **Usage Data** and **Financial Information**. Leave **Make Payments** and **Edit Account Information** off.",
         "data": {
           "email": "Email",
           "password": "Password",
@@ -25,7 +25,7 @@
           "email": "Email",
           "password": "Password"
         },
-        "description": "Sign in again if your credentials changed or MySnoPUD requires verification.\n\nHome Assistant saves this login to renew expired sessions automatically. For read-only access, use a dedicated email just for this integration. [Add it as a secondary user](https://www.snopud.com/account/my-account/mysnopud-info/mysnopud-granting-secondary-access/) with only **Usage Data** and **Financial Information**. Leave **Make Payments** and **Edit Account Information** off."
+        "description": "Sign in again if your credentials changed or MySnoPUD requires verification.\n\nHome Assistant saves this login to renew expired sessions automatically. For read-only access, use a dedicated email just for this integration. [Add it as a secondary user]({guide_url}) with only **Usage Data** and **Financial Information**. Leave **Make Payments** and **Edit Account Information** off."
       },
       "account": {
         "title": "Choose an electric account",
