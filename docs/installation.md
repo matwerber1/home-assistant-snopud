@@ -13,7 +13,18 @@ Use that secondary login in Home Assistant. Existing users can switch with
 MySnoPUD controls permissions. The integration cannot restrict a primary login
 or renew an expired access grant. Check the grant if account access changes.
 
-## Install
+## Install with HACS
+
+1. In HACS, open the menu and select **Custom repositories**.
+2. Add `https://github.com/matwerber1/home-assistant-snopud` as an
+   **Integration**. Select SnoPUD and download the latest release.
+3. Restart Home Assistant and continue at step 3 under manual installation.
+
+For updates, back up the configuration and archive, download the update
+in HACS and restart Home Assistant. Keep the existing entry. Check sync
+status and compare a complete day in Energy with your portal readings.
+
+## Manual installation
 
 Download the versioned ZIP and SHA256SUMS from the
 [latest release](https://github.com/matwerber1/home-assistant-snopud/releases/latest).
