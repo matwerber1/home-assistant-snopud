@@ -4,12 +4,14 @@ import asyncio
 import tempfile
 from pathlib import Path
 from types import MappingProxyType, SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import yaml
 from homeassistant import loader
+from homeassistant.components.frontend import DATA_PANELS
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CoreState, HomeAssistant
+from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import issue_registry
 from homeassistant.helpers.service import _SERVICES_SCHEMA
 
@@ -111,6 +113,31 @@ async def actions(hass, obj):
         assert write.call_count == 1
 
 
+async def startup_check(hass, entry):
+    """Keep pending hours until Recorder is running and the audit succeeds."""
+    obj = Importer(hass, entry)
+    obj.grid_checked = True
+    hours = [(1, 2, 3)]
+    result = ({"intervals": 4, "failures": 0}, hours, 1800, False)
+    with (
+        patch.object(obj.history, "sync", return_value=result),
+        patch.object(obj.history, "rows", return_value=hours),
+        patch.object(obj.history, "acknowledge") as ack,
+        patch.object(obj, "audit", new_callable=AsyncMock) as audit,
+        patch("custom_components.snopud.check_portal"),
+        patch.object(hass, "state", CoreState.starting),
+    ):
+        await obj.update_locked()
+        audit.assert_not_awaited()
+        ack.assert_not_called()
+        assert obj.update_interval.total_seconds() == 15
+        hass.state = CoreState.running
+        await obj.update_locked()
+        audit.assert_awaited_once_with(hours, hours, full=True)
+        ack.assert_called_once()
+        assert obj.update_interval.total_seconds() == 1800
+
+
 async def account_form(hass):
     flow = SnoFlow()
     flow.hass = hass
@@ -157,6 +184,26 @@ def migration_check():
     assert peers[0].unique_id != peers[1].unique_id
 
 
+async def panel_check(hass):
+    """Register the real HA panel and verify the command's admin boundary."""
+    assert hass.data[DATA_PANELS]["snopud-explorer"].require_admin
+    hass.http.async_register_static_paths.assert_awaited_once()
+    handler, schema = hass.data["websocket_api"]["snopud/explore"]
+    msg = schema({"id": 98, "type": "snopud/explore"})
+    conn = Mock(user=SimpleNamespace(is_admin=False))
+    try:
+        handler(hass, conn, msg)
+    except Unauthorized:
+        pass
+    else:
+        raise AssertionError("Non-admin access")
+    conn.user.is_admin = True
+    handler(hass, conn, msg)
+    await hass.async_block_till_done()
+    conn.send_result.assert_called_once()
+    assert conn.send_result.call_args.args[1]["entries"][0]["account"] == "••••"
+
+
 async def main():
     migration_check()
     with tempfile.TemporaryDirectory() as tmp:
@@ -165,7 +212,9 @@ async def main():
         await issue_registry.async_load(hass)
         entry = fake_entry()
         hass.config_entries = SimpleNamespace(async_entries=lambda domain: [entry])
+        hass.http = AsyncMock()
         await async_setup(hass, {})
+        await panel_check(hass)
         path = Path(__file__).parents[1] / "custom_components/snopud/services.yaml"
         assert set(_SERVICES_SCHEMA(yaml.safe_load(path.read_text()))) == set(ACTIONS)
         assert isinstance(SnoFlow.async_get_options_flow(entry), options.MeterOptions)
@@ -175,9 +224,18 @@ async def main():
         entities = []
         for platform in (sensor, binary_sensor, button):
             await platform.async_setup_entry(hass, entry, entities.extend)
-        assert len({e.unique_id for e in entities}) == len(entities) == 27
+        assert len({e.unique_id for e in entities}) == len(entities) == 29
+        obj.health["inventory"] = [{"meter": "••••4321"}, {"meter": "••••0002"}]
+        ids = {
+            e.key: e.native_value
+            for e in entities
+            if isinstance(e, sensor.MeterSensor)
+            and e.key in ("account_id", "meter_ids")
+        }
+        assert ids == {"account_id": "••••", "meter_ids": "••••4321, ••••0002"}
         for state in (True, False):
             issues.issue(hass, entry, "meter", state)
+        await startup_check(hass, entry)
         await account_form(hass)
         await actions(hass, obj)
         await grid_check(obj)

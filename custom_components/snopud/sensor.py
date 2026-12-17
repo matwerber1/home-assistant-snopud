@@ -5,7 +5,11 @@ from homeassistant.const import EntityCategory
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .explorer import masked
+
 SENSORS = {
+    "account_id": ("Account ID", None, None),
+    "meter_ids": ("Meter IDs", None, None),
     "energy": ("Latest interval energy", "energy", "kWh"),
     "cost": ("Latest interval cost", "monetary", "USD"),
     "power": ("Latest interval average power", "power", "W"),
@@ -60,6 +64,10 @@ class MeterSensor(CoordinatorEntity, SensorEntity):
         self._attr_device_info = DeviceInfo(
             identifiers={("snopud", entry.entry_id)},
             name=entry.title,
+            configuration_url="homeassistant://navigate/snopud-explorer?entry="
+            + entry.entry_id
+            if entry.options.get("explorer", True)
+            else None,
             manufacturer="Snohomish County PUD",
             model="Electric account"
             if self.coordinator.history.account_mode
@@ -73,25 +81,49 @@ class MeterSensor(CoordinatorEntity, SensorEntity):
                 "persistent_gaps",
                 "discrepancies",
             )
-        if key in EXTRA or key in ("reading", "sync", "delay", "status", "missing"):
+        if key in EXTRA or key in (
+            "account_id",
+            "meter_ids",
+            "reading",
+            "sync",
+            "delay",
+            "status",
+            "missing",
+        ):
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
 
     @property
     def native_value(self):
+        entry = self.coordinator.entry
+        if self.key == "account_id":
+            return masked(entry.data["account"])
+        if self.key == "meter_ids":
+            if not self.coordinator.history.account_mode:
+                return masked(entry.data["meter"])
+            ids = [
+                item["meter"] for item in self.coordinator.health.get("inventory", [])
+            ]
+            return (
+                ", ".join(ids[:12]) + (" …" if len(ids) > 12 else "") if ids else None
+            )
         return self.coordinator.health.get(self.key)
 
     @property
     def available(self):
         return (
             self.key in EXTRA
-            or self.key in ("status", "sync", "reading", "missing")
+            or self.key
+            in ("status", "sync", "reading", "missing", "account_id", "meter_ids")
             or super().available
         )
 
     @property
     def extra_state_attributes(self):
         data = self.coordinator.health
-        if self.key == "meter_count":
+        if (
+            self.key in ("meter_count", "meter_ids")
+            and self.coordinator.history.account_mode
+        ):
             return {
                 key: data.get(key)
                 for key in ("inventory", "duplicate_days", "held_channels")

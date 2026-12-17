@@ -8,6 +8,7 @@ from pathlib import Path
 
 from homeassistant.components.energy import async_get_manager
 from homeassistant.components.energy.data import GRID_SOURCE_SCHEMA
+from homeassistant.core import CoreState
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -16,6 +17,7 @@ from .history import History
 from .intervals import PACIFIC
 from .issues import KINDS, check_portal, issue
 from .meters import meter_key, should_add_grid
+from .panel import register_panel
 from .portal import Portal, RequestGate
 from .services import register
 from .statistics import RecorderCoordinator
@@ -26,6 +28,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass, config):
+    await register_panel(hass)
     register(hass)
     return True
 
@@ -135,6 +138,11 @@ class Importer(RecorderCoordinator):
         self.health = data
         if blocked:
             raise ConfigEntryAuthFailed("Sign in to MySnoPUD again")
+        # Recorder processes queued writes only after Core finishes startup.
+        # Keep the dirty checkpoint until the first running refresh verifies it.
+        if self.hass.state is not CoreState.running:
+            self.update_interval = timedelta(seconds=15)
+            return data
         today = datetime.now(PACIFIC).date()
         if self.checked != today:
             await self.audit(

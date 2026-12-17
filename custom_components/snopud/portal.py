@@ -24,6 +24,10 @@ class AuthenticationRequired(Exception):
     """Manual reauthentication required."""
 
 
+class SessionExpired(Exception):
+    """The portal no longer accepts this session for usage requests."""
+
+
 class MeterUnavailable(ValueError):
     """The selected meter was not found."""
 
@@ -111,11 +115,16 @@ class Portal:
                 raise RateLimited(
                     retry_seconds(exc.headers.get("Retry-After"))
                 ) from None
-            if exc.code in (401, 403, 301, 302, 303) and self.form is None:
+            if exc.code in (301, 302, 303, 307, 308, 401, 403):
+                if path.startswith("/Usage/"):
+                    raise SessionExpired from None
                 raise AuthenticationRequired from None
             raise
 
     def authenticate(self):
+        """Start a clean cookie session using the saved config entry."""
+        self.form = None
+        self.__dict__.pop("opener", None)
         user = self.credentials
         fields = login(self.request("/", referer="/"), user["email"], user["password"])
         result = self.request("/Home/Login", fields, "/")
@@ -138,7 +147,9 @@ class Portal:
         return page
 
     def refresh_catalog(self):
-        fields, meters = catalog(self.request("/Usage/InitializeDownloadSettings"))
+        response = self.request("/Usage/InitializeDownloadSettings")
+        self.check_session(response)
+        fields, meters = catalog(response)
         if self.meter is not None and self.meter not in meters:
             raise MeterUnavailable
         self.form = selection(fields, meters, self.meter)
@@ -178,29 +189,36 @@ class Portal:
         self.meter = None if user.get("scope") == "account" else user["meter"]
         self.refresh_catalog()
 
+    @staticmethod
+    def check_session(body):
+        """Detect login pages and the portal's AJAX redirect to sign-in."""
+        if body.lstrip().startswith("{"):
+            for action in json.loads(body).get("AjaxResults") or []:
+                if action.get("Action") == "Redirect" and action.get("Value") in (
+                    "/",
+                    "/Home/Login",
+                ):
+                    raise SessionExpired
+        if re.match(
+            r"\s*<(?:!doctype|html|form|head|body)\b", body, re.IGNORECASE
+        ) or re.search(r"""name\s*=\s*['"]LoginPassword['"]""", body, re.IGNORECASE):
+            raise SessionExpired
+
     def export(self, start, end):
+        """Renew an expired cached session once and replay the same date range."""
         if self.form is not None:
             try:
                 if self.catalog_date != datetime.now(PACIFIC).date():
                     self.refresh_catalog()
-                result = self.post(start, end)
-                if (
-                    'name="LoginPassword"' not in result
-                    and not result.lstrip().lower().startswith("<!doctype")
-                ):
-                    return result
-            except urllib.error.HTTPError as exc:
-                if exc.code not in (301, 302, 303, 401):
-                    raise
-            # Only one renewal for an expired session, never recurse.
-            time.sleep(15)
-            self.form = None
+                return self.post(start, end)
+            except SessionExpired:
+                time.sleep(15)
         self.connect()
         return self.post(start, end)
 
     def post(self, start, end):
         assert self.form is not None
-        return self.request(
+        body = self.request(
             "/Usage/Download",
             {
                 **self.form,
@@ -209,3 +227,5 @@ class Portal:
                 "FileFormat": "download-usage-csv",
             },
         )
+        self.check_session(body)
+        return body

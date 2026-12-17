@@ -21,6 +21,19 @@ a separate grid return or compensation series. Signed formats have been
 tested with synthetic data only. Verify totals against your portal export.
 The portal publishes readings with a delay. Power represents an interval average.
 
+## Recommended read-only login
+
+Create an email address just for this integration. In MySnoPUD, open
+**User Profile → Connect User** and [add it as a secondary user](https://www.snopud.com/account/my-account/mysnopud-info/mysnopud-granting-secondary-access/)
+for the accounts you want to import. Enable only **Usage Data** and
+**Financial Information**. Leave **Make Payments** and **Edit Account Information**
+off. Choose an access duration and finish setup using the email from SnoPUD.
+Use that secondary login in Home Assistant. Existing users can switch with
+**Reconfigure** on the same entry.
+
+MySnoPUD controls permissions. The integration cannot restrict a primary login
+or renew an expired access grant. Check the grant if account access changes.
+
 ## Install
 
 Download the versioned ZIP and SHA256SUMS from the
@@ -48,6 +61,35 @@ dashboard after startup. To roll back, restore the matching backup.
 5. Repeat setup for each additional account. Allow at least 60 seconds between
    login attempts. Each entry has its own credentials, session and archive.
    Requests are paced across all entries, so a rate limit can delay other accounts.
+
+## SnoPUD Explorer
+
+After restarting Home Assistant, open **SnoPUD Explorer** in the sidebar
+as an administrator. Refresh the browser if the sidebar has not updated.
+The panel queries the local archive without contacting MySnoPUD. To exclude
+an account, turn off **Show this account in SnoPUD Explorer** in its options.
+
+- **Device → Diagnostics** shows **Account ID** and **Meter IDs** with masked
+  suffixes. Expand **Meter IDs** for dates, channels and latest observations.
+  Each device represents one selected account or a legacy meter entry.
+- **Show IDs** reveals the selected account and matched meters to admins.
+  A meter can be matched using a saved legacy ID or the current portal
+  inventory. After a restart, wait for the next successful portal sync.
+  An older meter stored only as a hash and suffix may stay masked. An
+  unrelated meter listed by the portal is never added to the report.
+- Choose an account total or individual meter. The latter includes the
+  meter’s own samples, even if excluded from account totals. A replacement
+  can have empty slots before its first observation or after its last.
+- Select up to 366 inclusive Pacific dates. Presets end yesterday. Compare
+  with the preceding equal number of calendar days. Charts pair buckets by
+  position. Clock changes and partial months can change bucket counts.
+- Choose 15 minutes, hour, day or month. The table preserves UTC offsets for
+  repeated hours. Missing counts include unreported slots. Usage totals
+  sum recorded intervals. Incomplete prices leave the bucket cost blank.
+- Click a column heading to sort. Filter for gaps, estimates or negative
+  readings. CSV exports every matching row in the **current** period in
+  sort order, without identifiers. Filters do not change charts or totals.
+  Treat downloaded files as private.
 
 ## Discovery and meter replacements
 
@@ -188,7 +230,10 @@ restoring it. A successful full comparison clears the statistics issue.
 
 ## Privacy
 
-Home Assistant stores the login in its config entry. Protect the configuration
+Home Assistant stores the email and password in the config entry and reuses
+them after restarts. Session cookies stay in memory. When a session expires,
+the integration signs in again and retries the download once. A rejected login
+or interactive challenge can still require your help. Protect the configuration
 directory and backups. The integration contacts [MySnoPUD](https://my.snopud.com/)
 over HTTPS and parses account exports locally. It stores interval history
 in `/config/snopud-<entry>.db` and hourly statistics in Recorder.

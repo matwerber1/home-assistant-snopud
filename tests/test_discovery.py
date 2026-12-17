@@ -150,3 +150,96 @@ def test_fail_closed(tmp_path, bad):
     h = importer(tmp_path, export(*bad))
     assert h.sync()[0]["failures"] == 1
     assert h.rows() == []
+
+
+@pytest.mark.parametrize("expired", ["download", "catalog", "ajax", 302, 401, 403, 307])
+def test_saved_login_renewal(monkeypatch, expired):
+    """Exercise a cached session and a fresh cookie jar using the same login."""
+    saved = {"scope": "account", "account": "101", "email": "test@example.invalid"}
+    saved.update(password="example")
+    client = portal.Portal(saved)
+    client.form = {"stale": "yes"}
+    client.catalog_date = today - day if expired in ("catalog", "ajax") else today
+    old = client.opener
+    monkeypatch.setattr(portal.time, "sleep", lambda _: None)
+    logins = []
+    body = export(*series("12345"))
+
+    def request(path, data: dict | None = None, referer="/Dashboard"):
+        if client.opener is old:
+            if expired == "ajax":
+                return json.dumps(
+                    {
+                        "AjaxResults": [
+                            {"Identifier": None, "Action": "Redirect", "Value": "/"}
+                        ],
+                        "Data": None,
+                    }
+                )
+            if isinstance(expired, int):
+                return client._request(path, data, referer)
+            return "<form><input name='LoginPassword'></form>"
+        if path == "/":
+            return '<input name="__RequestVerificationToken" value="dummy">'
+        if path == "/Home/Login":
+            assert data is not None
+            logins.append(
+                data["LoginEmail"] == saved["email"]
+                and data["LoginPassword"] == saved["password"]
+            )
+            return "{}"
+        if path == "/Dashboard":
+            return "dashboard"
+        if path.endswith("InitializeDownloadSettings"):
+            return settings()
+        assert data is not None
+        assert "stale" not in data
+        assert data["Start"] == (today - day).isoformat()
+        assert data["End"] == today.isoformat()
+        return body
+
+    def reject(*args, **kwargs):
+        raise portal.urllib.error.HTTPError("", expired, "", {}, None)
+
+    monkeypatch.setattr(old, "open", reject)
+    monkeypatch.setattr(client, "request", request)
+    assert client.export(today - day, today) == body
+    assert logins == [True] and client.opener is not old
+
+
+@pytest.mark.parametrize(
+    "error", [portal.SessionExpired, portal.RateLimited, TimeoutError]
+)
+def test_bounded_renewal(monkeypatch, error):
+    client = portal.Portal({})
+    client.form = {}
+    client.catalog_date = today
+    attempts = []
+    monkeypatch.setattr(portal.time, "sleep", lambda _: None)
+    monkeypatch.setattr(client, "connect", lambda: attempts.append(1))
+
+    def fail(*args):
+        raise error
+
+    monkeypatch.setattr(client, "post", fail)
+    with pytest.raises(error):
+        client.export(today, today)
+    assert attempts == ([1] if error is portal.SessionExpired else [])
+
+
+def test_rejected_saved_login(monkeypatch):
+    client = portal.Portal({"email": "", "password": ""})
+    client.form = {}
+    client.catalog_date = today
+    monkeypatch.setattr(portal.time, "sleep", lambda _: None)
+    responses = iter(
+        [
+            "<html>login</html>",
+            '<input name="__RequestVerificationToken">',
+            '{"TwoFactorRendered":true}',
+        ]
+    )
+    monkeypatch.setattr(client, "request", lambda *a, **kw: next(responses))
+    with pytest.raises(portal.AuthenticationRequired):
+        client.export(today, today)
+    assert client.form is None

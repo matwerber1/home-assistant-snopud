@@ -21,6 +21,7 @@ def schema(entry):
     add("stale_mode", "automatic", vol.In(["automatic", "custom", "disabled"]))
     add("stale_hours", 24, number(1, 168))
     add("gap_hours", 48, number(12, 168))
+    add("explorer", True, bool)
     add("auto_recover", True, bool)
     return vol.Schema(fields)
 

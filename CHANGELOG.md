@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 — 2026-12-17
+
+- Explore archived electricity and costs in the admin sidebar. Compare
+  periods, review individual meters and export filtered CSV rows.
+- Show masked account and meter IDs on the device with an admin reveal
+  option in Explorer for known identifiers.
+- Renew expired sessions, recommend a limited secondary login and wait
+  for Core startup before verifying Recorder writes.
+
 ## 0.5.1
 
 - Preserve the chosen account when correcting setup errors.

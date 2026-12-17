@@ -26,6 +26,8 @@ def build() -> None:
         "manifest.json",
         "services.yaml",
         "brand/icon.png",
+        "www/explorer.js",
+        "www/style.css",
         "translations/en.json",
     }
     with zipfile.ZipFile(target, "w") as archive:
