@@ -1,5 +1,7 @@
 # SnoPUD - HomeAssistant integration
 
+![Home Assistant Energy dashboard showing daily SnoPUD electricity usage and total cost](docs/images/energy-dashboard.png)
+
 Import total energy usage and cost of your home in Snohomish County, WA from the Snohomish Power Utility District (SnoPUD) website (https://snopud.com).
 
 ## Use of AI
