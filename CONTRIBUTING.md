@@ -1,5 +1,8 @@
 # Contributing
 
+See the [documentation index](docs/overview.md), [code map and tests](docs/architecture.md)
+and [README ownership policy](AGENTS.md#readme-ownership).
+
 Use synthetic fixtures only. Keep portal requests out of automated tests.
 Run `bash tests/check.sh` and describe any manual Home Assistant checks in the PR.
 For sensitive reports, contact the maintainer privately and omit personal data.
